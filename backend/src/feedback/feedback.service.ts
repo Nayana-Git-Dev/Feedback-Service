@@ -29,7 +29,7 @@ export class FeedbackService {
 
   constructor(
     private readonly extractorService: ExtractorService,
-  ) {}
+  ) { }
 
   // Submit new feedback.
   async create(
@@ -56,7 +56,8 @@ export class FeedbackService {
       ...extraction,
       id: randomUUID(),
       feedbackText,
-      createdAt: new Date().toISOString(),
+      submittedAt: new Date().toISOString(),
+      status: 'new',
     });
 
     this.feedbackStore.set(record.id, record);
@@ -68,8 +69,8 @@ export class FeedbackService {
   findAll(): FeedbackRecord[] {
     return Array.from(this.feedbackStore.values()).sort(
       (a, b) =>
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime(),
+        new Date(b.submittedAt).getTime() -
+        new Date(a.submittedAt).getTime(),
     );
   }
 

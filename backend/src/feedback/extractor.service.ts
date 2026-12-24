@@ -15,10 +15,9 @@ export class ExtractorService implements IFeedbackExtractor {
     let sentiment: FeedbackExtraction['sentiment'] = 'neutral';
     let severity: FeedbackExtraction['severity'] = 'low';
 
-    let summary = feedbackText.trim();
     let suggestedAction = 'Review the submitted feedback.';
 
-    // Basic rule-based extraction for our initial implementation.
+    // Identify category.
     if (
       text.includes('bug') ||
       text.includes('error') ||
@@ -36,27 +35,16 @@ export class ExtractorService implements IFeedbackExtractor {
       category = 'feature_request';
       suggestedAction = 'Evaluate the requested feature.';
     } else if (
-      text.includes('slow') ||
-      text.includes('performance')
+      text.includes('love') ||
+      text.includes('great') ||
+      text.includes('excellent') ||
+      text.includes('thank')
     ) {
-      category = 'performance';
-      severity = 'medium';
-      suggestedAction = 'Investigate application performance.';
-    } else if (
-      text.includes('billing') ||
-      text.includes('payment')
-    ) {
-      category = 'billing';
-      suggestedAction = 'Review the billing or payment issue.';
-    } else if (
-      text.includes('difficult') ||
-      text.includes('confusing') ||
-      text.includes('usability')
-    ) {
-      category = 'usability';
-      suggestedAction = 'Review the user experience.';
+      category = 'praise';
+      suggestedAction = 'Acknowledge the positive feedback.';
     }
 
+    // Identify sentiment.
     if (
       text.includes('love') ||
       text.includes('great') ||
@@ -74,9 +62,21 @@ export class ExtractorService implements IFeedbackExtractor {
       sentiment = 'negative';
     }
 
-    if (text.includes('critical') || text.includes('urgent')) {
-      severity = 'critical';
+    // Identify severity.
+    if (
+      text.includes('urgent') ||
+      text.includes('completely broken')
+    ) {
+      severity = 'high';
+    } else if (
+      text.includes('slow') ||
+      text.includes('performance')
+    ) {
+      severity = 'medium';
     }
+
+    // Create a short summary.
+    let summary = feedbackText.trim();
 
     if (summary.length > 300) {
       summary = `${summary.substring(0, 297)}...`;

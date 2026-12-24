@@ -1,75 +1,98 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# Feedback Intake Service – Frontend
 
-Currently, two official plugins are available:
+A minimal feedback dashboard built with React, TypeScript, Vite and Material UI.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The dashboard allows users to submit freeform feedback and view structured feedback records returned by the backend API.
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Vite
+- Material UI (MUI)
+- Fetch API
 
-## Expanding the ESLint configuration
+## Features
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Submit feedback using a text input.
+- View all submitted feedback records.
+- Display extracted category, sentiment and severity.
+- Display suggested actions and feedback summaries.
+- View feedback submission timestamps and IDs.
+- View feedback counts grouped by category.
+- Refresh the feedback list.
+- Display API and validation errors.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Prerequisites
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Node.js 22 or later
+- npm
+- Feedback Intake Service backend running locally
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project Setup
 
+From the frontend directory:
+
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Run the Application
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Start the development server:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+Open the URL displayed by Vite, usually:
+
+```text
+http://localhost:5173
+```
+
+## Backend Integration
+
+The frontend communicates with the NestJS backend using the Fetch API.
+
+The backend API base URL is currently configured in `src/App.tsx`:
+
+```typescript
+const API = 'http://localhost:3000/api';
+```
+
+The frontend uses these endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/feedback` | Submit feedback |
+| GET | `/api/feedback` | Retrieve feedback records |
+
+The backend must be running on port 3000 for the dashboard to function.
+
+## Build
+
+Create a production build:
+
+```bash
+npm run build
+```
+
+The generated files are placed in the `dist/` directory.
+
+## Development
+
+Start Vite in development mode:
+
+```bash
+npm run dev
+```
+
+The application uses Material UI components for the dashboard interface.
+
+## Notes
+
+- The dashboard uses in-memory data managed by the backend.
+- Feedback records are lost when the backend restarts.
+- The frontend does not implement authentication, as it is outside the scope of this exercise.

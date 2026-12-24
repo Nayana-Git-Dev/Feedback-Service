@@ -26,7 +26,7 @@ describe('Feedback Intake Acceptance Tests', () => {
     });
 
     expect(record.id).toBeDefined();
-    expect(record.createdAt).toBeDefined();
+    expect(record.submittedAt).toBeDefined();
     expect(record.category).toBe('bug');
 
     expect(service.findAll()).toHaveLength(1);

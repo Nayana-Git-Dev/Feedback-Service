@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Box, Button, Chip, Container, Paper, Stack, TextField, Typography } from '@mui/material';
 
-type Category = 'bug' | 'feature_request' | 'usability' | 'performance' | 'billing' | 'other';
+type Category = 'bug' | 'feature_request' | 'praise' | 'other';
 type RecordItem = {
-  id: string; feedbackText: string; category: Category; sentiment: 'positive' | 'neutral' | 'negative';
-  severity: 'low' | 'medium' | 'high' | 'critical'; summary: string; suggestedAction: string; createdAt: string;
+  id: string;
+  feedbackText: string;
+  category: Category;
+  sentiment: 'positive' | 'neutral' | 'negative';
+  severity: 'low' | 'medium' | 'high';
+  summary: string;
+  suggestedAction: string;
+  submittedAt: string;
+  status: 'new' | 'triaged' | 'resolved';
 };
 const API = 'http://localhost:3000/api';
 
@@ -104,8 +111,13 @@ export default function App() {
         }}
       >
         <Chip size="small" label={record.category.replace('_', ' ')} />
-        <Chip size="small" color={record.severity === 'high' || record.severity === 'critical' ? 'error' : 'default'} label={`Severity: ${record.severity}`} />
+        <Chip
+          size="small"
+          color={record.severity === 'high' ? 'error' : 'default'}
+          label={`Severity: ${record.severity}`}
+        />
         <Chip size="small" variant="outlined" label={record.sentiment} />
+        <Chip size="small" variant="outlined" label={`Status: ${record.status}`} />
       </Stack>
       <Typography sx={{ fontWeight: 600 }}>
         {record.summary}
@@ -119,7 +131,7 @@ export default function App() {
           mt: 1,
         }}
       >
-        {new Date(record.createdAt).toLocaleString()} · {record.id}
+        {new Date(record.submittedAt).toLocaleString()} · {record.id}
       </Typography>
       <Box sx={{ mt: 1, p: 1, bgcolor: 'action.hover', borderRadius: 1 }}><Typography variant="body2">{record.feedbackText}</Typography></Box>
     </Paper>)}</Stack>
