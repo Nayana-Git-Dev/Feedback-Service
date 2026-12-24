@@ -3,7 +3,7 @@ import { BadGatewayException } from '@nestjs/common';
 import { describe, it, expect, vi } from 'vitest';
 
 import { FeedbackService } from '../src/feedback/feedback.service.js';
-import { ExtractorService } from '../src/feedback/extractor.service.js';
+import { MockExtractorService } from '../src/feedback/extractor.service.js';
 
 describe('Feedback Intake Acceptance Tests', () => {
   const validExtraction = {
@@ -17,7 +17,7 @@ describe('Feedback Intake Acceptance Tests', () => {
   it('should create and retrieve a valid feedback record', async () => {
     const extractor = {
       extract: vi.fn().mockResolvedValue(validExtraction),
-    } as unknown as ExtractorService;
+    } as unknown as MockExtractorService;
 
     const service = new FeedbackService(extractor);
 
@@ -42,7 +42,7 @@ describe('Feedback Intake Acceptance Tests', () => {
         summary: '',
         suggestedAction: 'Do something',
       }),
-    } as unknown as ExtractorService;
+    } as unknown as MockExtractorService;
 
     const service = new FeedbackService(extractor);
 

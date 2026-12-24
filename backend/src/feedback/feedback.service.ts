@@ -1,5 +1,6 @@
 
 import {
+  Inject,
   Injectable,
   NotFoundException,
   BadGatewayException,
@@ -7,34 +8,31 @@ import {
 
 import { randomUUID } from 'node:crypto';
 
-import { ExtractorService } from './extractor.service.js';
+import {
+  FEEDBACK_EXTRACTOR,
+  type IFeedbackExtractor,
+  type FeedbackExtraction,
+  type FeedbackRecord,
+} from './interfaces/feedback.interface.js';
 
 import {
   FeedbackExtractionSchema,
   FeedbackRecordSchema,
 } from './schemas/feedback.schema.js';
 
-import type {
-  FeedbackExtraction,
-  FeedbackRecord,
-} from './interfaces/feedback.interface.js';
-
-import type {
-  SubmitFeedbackInput,
-} from './dto/submit-feedback.dto.js';
+import type { SubmitFeedbackInput } from './dto/submit-feedback.dto.js';
 
 @Injectable()
 export class FeedbackService {
   private readonly feedbackStore = new Map<string, FeedbackRecord>();
 
   constructor(
-    private readonly extractorService: ExtractorService,
-  ) { }
+  @Inject(FEEDBACK_EXTRACTOR)
+  private readonly extractorService: IFeedbackExtractor,
+) {}
 
   // Submit new feedback.
-  async create(
-    input: SubmitFeedbackInput,
-  ): Promise<FeedbackRecord> {
+  async create(input: SubmitFeedbackInput): Promise<FeedbackRecord> {
     const feedbackText = input.text.trim();
 
     // Extract and validate structured information.
