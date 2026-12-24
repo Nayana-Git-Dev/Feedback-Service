@@ -1,0 +1,88 @@
+
+import {
+  Injectable,
+  NotFoundException,
+  BadGatewayException,
+} from '@nestjs/common';
+
+import { randomUUID } from 'node:crypto';
+
+import { ExtractorService } from './extractor.service.js';
+
+import {
+  FeedbackExtractionSchema,
+  FeedbackRecordSchema,
+} from './schemas/feedback.schema.js';
+
+import type {
+  FeedbackExtraction,
+  FeedbackRecord,
+} from './interfaces/feedback.interface.js';
+
+import type {
+  SubmitFeedbackInput,
+} from './dto/submit-feedback.dto.js';
+
+@Injectable()
+export class FeedbackService {
+  private readonly feedbackStore = new Map<string, FeedbackRecord>();
+
+  constructor(
+    private readonly extractorService: ExtractorService,
+  ) {}
+
+  // Submit new feedback.
+  async create(
+    input: SubmitFeedbackInput,
+  ): Promise<FeedbackRecord> {
+    const feedbackText = input.text.trim();
+
+    // Extract and validate structured information.
+    let extraction: FeedbackExtraction;
+
+    try {
+      const rawExtraction =
+        await this.extractorService.extract(feedbackText);
+
+      extraction = FeedbackExtractionSchema.parse(rawExtraction);
+    } catch {
+      throw new BadGatewayException(
+        'Feedback extraction failed or returned invalid data.',
+      );
+    }
+
+    // Application owns ID and timestamp.
+    const record = FeedbackRecordSchema.parse({
+      ...extraction,
+      id: randomUUID(),
+      feedbackText,
+      createdAt: new Date().toISOString(),
+    });
+
+    this.feedbackStore.set(record.id, record);
+
+    return record;
+  }
+
+  // Get all feedback records.
+  findAll(): FeedbackRecord[] {
+    return Array.from(this.feedbackStore.values()).sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() -
+        new Date(a.createdAt).getTime(),
+    );
+  }
+
+  // Get feedback by ID.
+  findById(id: string): FeedbackRecord {
+    const record = this.feedbackStore.get(id);
+
+    if (!record) {
+      throw new NotFoundException(
+        `Feedback with ID ${id} not found`,
+      );
+    }
+
+    return record;
+  }
+}

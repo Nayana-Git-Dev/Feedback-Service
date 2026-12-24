@@ -5,6 +5,14 @@ node_modules/
 dist/
 coverage/
 
+# TypeScript build cache
+*.tsbuildinfo
+
+# AI assistant configuration
+.claude/
+AGENTS.md
+CLAUDE.md
+
 # Environment variables
 .env
 .env.*
