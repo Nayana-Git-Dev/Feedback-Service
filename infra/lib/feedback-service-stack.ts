@@ -1,10 +1,11 @@
 
 import * as cdk from 'aws-cdk-lib';
-import * as ec2 from 'aws-cdk-lib/aws-ec2';
-import * as ecs from 'aws-cdk-lib/aws-ecs';
-import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as nodejs from 'aws-cdk-lib/aws-lambda-nodejs';
+import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
+import * as path from 'node:path';
 
 export class FeedbackServiceStack extends cdk.Stack {
   constructor(
@@ -14,106 +15,72 @@ export class FeedbackServiceStack extends cdk.Stack {
   ) {
     super(scope, id, props);
 
-    // 1. Create a VPC for the application.
-    const vpc = new ec2.Vpc(this, 'FeedbackVpc', {
-      maxAzs: 2,
-      natGateways: 0,
-      subnetConfiguration: [
-        {
-          name: 'Public',
-          subnetType: ec2.SubnetType.PUBLIC,
-          cidrMask: 24,
-        },
-      ],
-    });
-
-    // 2. Create an ECS cluster.
-    const cluster = new ecs.Cluster(this, 'FeedbackCluster', {
-      vpc,
-    });
-
-    // 3. Create a CloudWatch log group.
+    // 1. Create a CloudWatch log group.
     const logGroup = new logs.LogGroup(this, 'FeedbackLogGroup', {
-      logGroupName: '/feedback-service/application',
       retention: logs.RetentionDays.ONE_WEEK,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
-    // 4. Define the Fargate task.
-    const taskDefinition = new ecs.FargateTaskDefinition(
+    // 2. Create a Lambda function for the NestJS backend.
+    const feedbackFunction = new nodejs.NodejsFunction(
       this,
-      'FeedbackTaskDefinition',
+      'FeedbackFunction',
       {
-        cpu: 256,
-        memoryLimitMiB: 512,
-      },
-    );
-
-    // 5. Add the backend container.
-    taskDefinition.addContainer('FeedbackContainer', {
-      image: ecs.ContainerImage.fromRegistry(
-        'public.ecr.aws/docker/library/node:22-alpine',
-      ),
-      logging: ecs.LogDrivers.awsLogs({
+        runtime: lambda.Runtime.NODEJS_22_X,
+        entry: path.join(
+          __dirname,
+          '../../backend/src/lambda.ts',
+        ),
+        handler: 'handler',
+        memorySize: 512,
+        timeout: cdk.Duration.seconds(15),
         logGroup,
-        streamPrefix: 'feedback',
-      }),
-      
-      portMappings: [
-        {
-          containerPort: 3000,
-          protocol: ecs.Protocol.TCP,
+        environment: {
+          NODE_ENV: 'production',
         },
-      ],
-    });
-
-    // 6. Create the Fargate service.
-    const service = new ecs.FargateService(
-      this,
-      'FeedbackFargateService',
-      {
-        cluster,
-        taskDefinition,
-        desiredCount: 1,
-        assignPublicIp: true,
-        securityGroups: [
-          new ec2.SecurityGroup(this, 'FeedbackServiceSecurityGroup', {
-            vpc,
-            allowAllOutbound: true,
-          }),
-        ],
+        bundling: {
+          externalModules: [
+            'class-transformer',
+            'class-validator',
+            '@nestjs/microservices',
+            '@nestjs/websockets',
+          ],
+        },
       },
     );
 
-    // 7. Create an Application Load Balancer.
-    const loadBalancer = new elbv2.ApplicationLoadBalancer(
-      this,
-      'FeedbackLoadBalancer',
-      {
-        vpc,
-        internetFacing: true,
+    // 3. Create an API Gateway REST API.
+    const api = new apigateway.RestApi(this, 'FeedbackApi', {
+      restApiName: 'Feedback Intake Service API',
+      description: 'API for submitting and retrieving feedback',
+      deployOptions: {
+        stageName: 'prod',
       },
-    );
-
-    const listener = loadBalancer.addListener('HttpListener', {
-      port: 80,
-      open: true,
+      defaultCorsPreflightOptions: {
+        allowOrigins: apigateway.Cors.ALL_ORIGINS,
+        allowMethods: ['GET', 'POST', 'OPTIONS'],
+        allowHeaders: ['Content-Type'],
+      },
     });
 
-    listener.addTargets('FeedbackTargets', {
-  port: 3000,
-  protocol: elbv2.ApplicationProtocol.HTTP,
-  targets: [service],
-  healthCheck: {
-    path: '/api/feedback',
-    healthyHttpCodes: '200-409',
-  },
-});
+    // 4. Connect API Gateway to Lambda.
+    const integration = new apigateway.LambdaIntegration(
+      feedbackFunction,
+    );
 
-    // 8. Export the load balancer URL.
-    new cdk.CfnOutput(this, 'FeedbackServiceUrl', {
-      value: `http://${loadBalancer.loadBalancerDnsName}`,
-      description: 'Feedback Service Load Balancer URL',
+    const feedbackResource = api.root.addResource('api')
+      .addResource('feedback');
+
+    feedbackResource.addMethod('POST', integration);
+    feedbackResource.addMethod('GET', integration);
+
+    feedbackResource.addResource('{id}')
+      .addMethod('GET', integration);
+
+    // 5. Export the API URL.
+    new cdk.CfnOutput(this, 'FeedbackApiUrl', {
+      value: api.url,
+      description: 'Feedback Intake Service API URL',
     });
   }
 }
