@@ -1,4 +1,6 @@
 
+import 'dotenv/config';
+
 import { createApp } from './create-app.js';
 
 async function bootstrap() {
