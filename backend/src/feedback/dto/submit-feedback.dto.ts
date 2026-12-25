@@ -1,12 +1,23 @@
 
+import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
+
 import { SubmitFeedbackSchema } from '../schemas/feedback.schema.js';
 
 export class SubmitFeedbackDto {
   static schema = SubmitFeedbackSchema;
 
   static validate(data: unknown) {
-    return SubmitFeedbackSchema.parse(data);
+    const result = SubmitFeedbackSchema.safeParse(data);
+
+    if (!result.success) {
+      throw new BadRequestException({
+        message: 'Invalid feedback submission',
+        errors: result.error.issues,
+      });
+    }
+
+    return result.data;
   }
 }
 

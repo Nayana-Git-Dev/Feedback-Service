@@ -1,9 +1,11 @@
 
-import { BadGatewayException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { describe, it, expect, vi } from 'vitest';
 
 import { FeedbackService } from '../src/feedback/feedback.service.js';
+import { FeedbackController } from '../src/feedback/feedback.controller.js';
 import { MockExtractorService } from '../src/feedback/extractor.service.js';
+import { FeedbackRecordSchema } from '../src/feedback/schemas/feedback.schema.js';
 
 describe('Feedback Intake Acceptance Tests', () => {
   const validExtraction = {
@@ -25,9 +27,13 @@ describe('Feedback Intake Acceptance Tests', () => {
       text: 'The application crashes when saving a profile.',
     });
 
+    // Verify the complete record against the Zod contract.
+    expect(() => FeedbackRecordSchema.parse(record)).not.toThrow();
+
     expect(record.id).toBeDefined();
     expect(record.submittedAt).toBeDefined();
     expect(record.category).toBe('bug');
+    expect(record.status).toBe('new');
 
     expect(service.findAll()).toHaveLength(1);
     expect(service.findById(record.id)).toEqual(record);
@@ -53,5 +59,16 @@ describe('Feedback Intake Acceptance Tests', () => {
     ).rejects.toBeInstanceOf(BadGatewayException);
 
     expect(service.findAll()).toHaveLength(0);
+  });
+
+  it('should reject invalid user input with a bad request exception', () => {
+    const service = new FeedbackService(
+      new MockExtractorService(),
+    );
+
+    const controller = new FeedbackController(service);
+
+    expect(() => controller.create({ text: '' }))
+      .toThrow(BadRequestException);
   });
 });
