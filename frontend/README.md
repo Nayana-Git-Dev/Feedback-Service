@@ -15,7 +15,7 @@ The dashboard allows users to submit freeform feedback and view structured feedb
 
 ## Features
 
-- Submit feedback using a text input.
+- Submit feedback using a multiline text field with a 5,000-character limit.
 - View all submitted feedback records.
 - Display extracted category, sentiment and severity.
 - Display suggested actions and feedback summaries.
@@ -80,16 +80,6 @@ npm run build
 ```
 
 The generated files are placed in the `dist/` directory.
-
-## Development
-
-Start Vite in development mode:
-
-```bash
-npm run dev
-```
-
-The application uses Material UI components for the dashboard interface.
 
 ## Notes
 

@@ -5,4 +5,4 @@ import { FeedbackModule } from './feedback/feedback.module.js';
 @Module({
   imports: [FeedbackModule],
 })
-export class AppModule {}
+export class AppModule { }

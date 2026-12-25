@@ -36,7 +36,7 @@ export class FeedbackServiceStack extends cdk.Stack {
         timeout: cdk.Duration.seconds(15),
         logGroup,
         environment: {
-          NODE_ENV: 'production',
+          NODE_ENV: 'development',
         },
         bundling: {
           externalModules: [

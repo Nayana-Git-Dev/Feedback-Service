@@ -117,7 +117,7 @@ export default function App() {
       </Typography>
 
       <Typography color="text.secondary" sx={{ mb: 3 }}>
-        Submit feedback and review its rule-based structured summary.
+        Submit feedback and review its structured summary.
       </Typography>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

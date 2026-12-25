@@ -27,9 +27,9 @@ export class FeedbackService {
   private readonly feedbackStore = new Map<string, FeedbackRecord>();
 
   constructor(
-  @Inject(FEEDBACK_EXTRACTOR)
-  private readonly extractorService: IFeedbackExtractor,
-) {}
+    @Inject(FEEDBACK_EXTRACTOR)
+    private readonly extractorService: IFeedbackExtractor,
+  ) { }
 
   // Submit new feedback.
   async create(input: SubmitFeedbackInput): Promise<FeedbackRecord> {
