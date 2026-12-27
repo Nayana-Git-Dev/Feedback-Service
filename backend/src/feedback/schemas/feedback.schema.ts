@@ -40,8 +40,8 @@ export const FeedbackExtractionSchema = z.object({
 // Complete record created and managed by our application.
 export const FeedbackRecordSchema =
   FeedbackExtractionSchema.extend({
-    id: z.string().uuid(),
-    submittedAt: z.string().datetime(),
+    id: z.uuid(),
+    submittedAt: z.iso.datetime(),
     status: FeedbackStatusSchema,
     feedbackText: z.string().min(1).max(5000),
   }).strict();
