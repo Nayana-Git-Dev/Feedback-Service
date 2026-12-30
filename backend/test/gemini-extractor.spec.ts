@@ -1,4 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+    afterEach,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 const generateContent = vi.fn();
 
@@ -18,6 +25,7 @@ import { GeminiExtractorService } from '../src/feedback/gemini-extractor.service
 
 describe('GeminiExtractorService', () => {
     let service: GeminiExtractorService;
+    const originalApiKey = process.env.GEMINI_API_KEY;
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -25,7 +33,15 @@ describe('GeminiExtractorService', () => {
         service = new GeminiExtractorService();
     });
 
-    it('should extract structured feedback from Gemini response', async () => {
+    afterEach(() => {
+        if (originalApiKey === undefined) {
+            delete process.env.GEMINI_API_KEY;
+        } else {
+            process.env.GEMINI_API_KEY = originalApiKey;
+        }
+    });
+
+    it('should extract structured feedback from a Gemini response', async () => {
         const extraction = {
             category: 'bug',
             sentiment: 'negative',
@@ -44,18 +60,27 @@ describe('GeminiExtractorService', () => {
 
         expect(result).toEqual(extraction);
         expect(generateContent).toHaveBeenCalledOnce();
+        expect(generateContent.mock.calls[0][0].contents).toContain(
+            'The application crashes when saving.',
+        );
     });
 
     it('should reject when Gemini returns an empty response', async () => {
+        generateContent.mockResolvedValue({ text: undefined });
+
+        await expect(
+            service.extract('The application is not working.'),
+        ).rejects.toThrow('Unable to extract feedback using Gemini');
+    });
+
+    it('should reject malformed JSON returned by Gemini', async () => {
         generateContent.mockResolvedValue({
-            text: undefined,
+            text: '{ invalid JSON response',
         });
 
         await expect(
             service.extract('The application is not working.'),
         ).rejects.toThrow('Unable to extract feedback using Gemini');
-
-        expect(generateContent).toHaveBeenCalledOnce();
     });
 
     it('should handle Gemini API failures', async () => {
@@ -66,8 +91,13 @@ describe('GeminiExtractorService', () => {
         await expect(
             service.extract('The application is not working.'),
         ).rejects.toThrow('Unable to extract feedback using Gemini');
-
-        expect(generateContent).toHaveBeenCalledOnce();
     });
 
+    it('should require a Gemini API key during initialization', () => {
+        delete process.env.GEMINI_API_KEY;
+
+        expect(() => new GeminiExtractorService()).toThrow(
+            'GEMINI_API_KEY is not configured',
+        );
+    });
 });

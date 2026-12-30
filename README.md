@@ -276,7 +276,7 @@ The infrastructure has been synthesized and tested locally. **It has not been de
 - Feedback records are stored in memory and are lost when the backend restarts.
 - Authentication and authorization are not implemented.
 - Production-grade rate limiting and API quotas are not configured.
-- Persistent storage, such as DynamoDB, would be required for durable records.
+- SQL Server integration would be required for persistent feedback storage and durable records.
 - Gemini API availability, quotas, latency, and cost depend on the configured provider and account.
 - Additional monitoring, alerting, and operational safeguards would be needed for production use.
 
